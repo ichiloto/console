@@ -7,6 +7,7 @@ use Ichiloto\Console\Support\ProjectMemory;
 use Ichiloto\Console\Upgrade\ProjectFormatStatus;
 use Ichiloto\Editor\ProjectWorkspace;
 use Ichiloto\Editor\Validation\ActorReferenceValidator;
+use Ichiloto\Editor\Validation\CampaignExitValidator;
 use Ichiloto\Editor\Validation\Issue;
 use Ichiloto\Editor\Validation\ProjectValidator;
 use Ichiloto\Editor\Validation\Severity;
@@ -32,6 +33,7 @@ class ValidateCommand extends Command
       ->addOption('strict', 's', InputOption::VALUE_NONE, 'Treat warnings as failures too.')
       ->addOption('map', 'm', InputOption::VALUE_REQUIRED | InputOption::VALUE_IS_ARRAY,
         'Check only what is wrong on these maps, by id; repeat it for more. Fails on their errors.')
+      ->addOption('campaign-save', null, InputOption::VALUE_REQUIRED, 'Also check walking access to exits from this saved scene.')
       ->addOption('migrate-actor-ids', null, InputOption::VALUE_NONE, 'Freeze missing actor ids and repair legacy actor references.');
   }
 
@@ -69,6 +71,10 @@ class ValidateCommand extends Command
       $workspace = ProjectWorkspace::fromProject($workingDirectory);
       $pendingActors = ActorIdentityMigration::getPendingActors($workspace->actorDatabase);
       $issues = new ProjectValidator()->validate($workspace);
+      $campaignSave = $input->getOption('campaign-save');
+      if (is_string($campaignSave)) {
+        array_push($issues, ...new CampaignExitValidator()->validate($workspace, $campaignSave));
+      }
     } catch (Throwable $throwable) {
       $output->writeln('<error>The project could not be read: ' . $throwable->getMessage() . '</error>');
 
@@ -128,6 +134,9 @@ class ValidateCommand extends Command
           $changedPaths = $plan->apply();
           $workspace = ProjectWorkspace::fromProject($workingDirectory);
           $issues = new ProjectValidator()->validate($workspace);
+          if (is_string($campaignSave)) {
+            array_push($issues, ...new CampaignExitValidator()->validate($workspace, $campaignSave));
+          }
         } catch (Throwable $throwable) {
           $output->writeln('<error>Actor id migration failed: ' . $throwable->getMessage() . '</error>');
           return Command::FAILURE;

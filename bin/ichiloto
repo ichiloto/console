@@ -22,6 +22,7 @@ if (file_exists($autoloadPath)) {
 }
 
 use Ichiloto\Console\Commands\BattleCommand;
+use Ichiloto\Console\Commands\CheckCampaignExitCommand;
 use Ichiloto\Console\Commands\EditCommand;
 use Ichiloto\Console\Commands\EditHostCommand;
 use Ichiloto\Console\Commands\GenerateActorCommand;
@@ -52,6 +53,7 @@ function bootstrap(): int
       new BattleCommand(),
       new EditCommand(),
       new EditHostCommand(),
+      new CheckCampaignExitCommand(),
       new GenerateMapCommand(),
       new MapApplyCommand(),
       new MapConvertKindsCommand(),
