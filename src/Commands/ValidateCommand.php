@@ -3,7 +3,7 @@
 namespace Ichiloto\Console\Commands;
 
 use Ichiloto\Editor\Actors\ActorIdentityMigration;
-use Ichiloto\Console\Support\ProjectMemory;
+use Ichiloto\Console\Support\EditorProjectBootstrap;
 use Ichiloto\Console\Upgrade\ProjectFormatStatus;
 use Ichiloto\Editor\ProjectWorkspace;
 use Ichiloto\Editor\Validation\ActorReferenceValidator;
@@ -255,7 +255,6 @@ class ValidateCommand extends Command
    */
   protected function bootstrapDependencies(string $workingDirectory): void
   {
-    ProjectMemory::raise();
-    load_engine_autoloader($workingDirectory);
+    EditorProjectBootstrap::prepare($workingDirectory);
   }
 }
