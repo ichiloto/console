@@ -92,3 +92,37 @@ foreach ($cascades as $namespace => [$siblingRelative, $vendorRelative, $probeCl
 }
 
 fwrite(STDOUT, "Development autoload cascades: sibling first, vendored release as the fallback.\n");
+
+require_once __DIR__ . '/fixtures/temporary.php';
+$project = getConsoleTestTemporaryDirectory() . '/editor-project';
+mkdir($project . '/vendor', 0700, true);
+file_put_contents($project . '/vendor/autoload.php', <<<'PHP'
+<?php
+$loader = new Composer\Autoload\ClassLoader(__DIR__);
+$loader->addPsr4('Ichiloto\\Engine\\Field\\Reachability\\', __DIR__);
+$loader->addPsr4('ConsoleFixtureProject\\', __DIR__);
+$loader->register(true);
+return $loader;
+PHP);
+file_put_contents($project . '/vendor/MapReachability.php', <<<'PHP'
+<?php
+namespace Ichiloto\Engine\Field\Reachability;
+class MapReachability {}
+PHP);
+file_put_contents($project . '/vendor/GameDependency.php', <<<'PHP'
+<?php
+namespace ConsoleFixtureProject;
+class GameDependency {}
+PHP);
+
+$mapClass = Ichiloto\Engine\Field\Reachability\MapReachability::class;
+$expectedMapFile = $loader->findFile($mapClass);
+Ichiloto\Console\Support\EditorProjectBootstrap::prepare($project);
+$actualMapFile = (new ReflectionClass($mapClass))->getFileName();
+if ($expectedMapFile === false || realpath($actualMapFile) !== realpath($expectedMapFile)) {
+    throw new RuntimeException('The opened project replaced a tooling dependency.');
+}
+if (!class_exists(ConsoleFixtureProject\GameDependency::class)) {
+    throw new RuntimeException('The opened project lost its own dependency.');
+}
+fwrite(STDOUT, "Editor tooling keeps its dependencies and can load project-only classes.\n");

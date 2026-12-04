@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Ichiloto\Console\Support;
 
+use Composer\Autoload\ClassLoader;
+
 /**
  * Prepares this process to open a project in the editor, whichever interface
  * edits it: the engine the project's data files reference, and the project's
@@ -14,11 +16,21 @@ final class EditorProjectBootstrap
     /** The variable the editor's playtest reads to find the console that plays the game. */
     public const string CONSOLE_BINARY_ENVIRONMENT = 'ICHILOTO_CONSOLE_BIN';
 
-    /** Loads the engine and registers the project's classes, with the memory a project process has. */
+    /** Keeps the tooling dependencies authoritative while loading project-specific classes. */
     public static function prepare(string $projectDirectory): void
     {
         ProjectMemory::raise();
-        load_engine_autoloader($projectDirectory);
+        $vendor = realpath($projectDirectory . '/vendor');
+        if ($vendor !== false && is_file($vendor . '/autoload.php')) {
+            require_once $vendor . '/autoload.php';
+            $projectLoader = ClassLoader::getRegisteredLoaders()[$vendor] ?? null;
+            if ($projectLoader !== null) {
+                // Composer prepends newly registered loaders. Keep project-only classes available
+                // without letting a project's dependency versions replace the tooling packages.
+                $projectLoader->unregister();
+                $projectLoader->register();
+            }
+        }
         self::registerProjectAutoload($projectDirectory);
         self::nameConsoleBinary();
     }
