@@ -90,7 +90,7 @@ class ValidateCommand extends Command
         return Command::FAILURE;
       }
       // Only what is wrong on those maps: a gate for a change to them, whatever the rest of the project holds.
-      $issues = array_values(array_filter($issues, static fn(Issue $issue): bool => in_array($issue->map, $maps, true)));
+      $issues = array_values(array_filter($issues, static fn(Issue $issue): bool => $issue->affectsAnyMap($maps)));
       $this->report($output, $workspace->projectName . ' (' . implode(', ', $maps) . ')', $issues);
 
       return $this->getValidationResult($input, $issues);

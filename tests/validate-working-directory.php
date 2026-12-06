@@ -5,6 +5,7 @@ require_once dirname(__DIR__) . '/vendor/autoload.php';
 require_once __DIR__ . '/fixtures/IntegrationProject.php';
 
 use Ichiloto\Console\Tests\Fixtures\IntegrationProject;
+use Ichiloto\Editor\Session\EditorSession;
 
 /**
  * Integration check for the production validation command.
@@ -34,11 +35,12 @@ function relativePath(string $from, string $to): string
 /**
  * @return array{exitCode: int, output: string}
  */
-function validationReport(string $consoleBin, string $workingDirectory, string $target): array
+function validationReport(string $consoleBin, string $workingDirectory, string $target, string ...$options): array
 {
     $pipes = [];
     $process = proc_open(
-        [PHP_BINARY, '-d', 'memory_limit=' . ini_get('memory_limit'), $consoleBin, 'validate', '--no-ansi', '--directory', $target],
+        [PHP_BINARY, '-d', 'memory_limit=' . ini_get('memory_limit'), $consoleBin, 'validate', '--no-ansi', '--directory', $target,
+            ...$options],
         [
             0 => ['pipe', 'r'],
             1 => ['pipe', 'w'],
@@ -116,6 +118,34 @@ try {
 }
 
 try {
+    $session = EditorSession::open($projectRoot);
+    $firstMap = $session->createMap('Review yard', null, 6, 6)['map'];
+    $secondMap = $session->createMap('Review hall', null, 6, 6)['map'];
+    $skitDirectory = $projectRoot . '/assets/Data/Skits';
+    if (! is_dir($skitDirectory) && ! mkdir($skitDirectory, 0700)) {
+        fail('Unable to create the skit fixture directory.');
+    }
+    $skit = [
+        'id' => 'fixture-meeting',
+        'title' => 'Fixture Meeting',
+        'where' => [$firstMap, $secondMap],
+        'beats' => [['actor' => 'Hero', 'text' => 'Meet here.']],
+    ];
+    if (file_put_contents($skitDirectory . '/fixture-meeting.php', "<?php\nreturn " . var_export($skit, true) . ";\n") === false) {
+        fail('Unable to write the shared skit fixture.');
+    }
+    foreach ([[$firstMap], [$secondMap], [$firstMap, $secondMap]] as $mapScope) {
+        $mapOptions = array_map(static fn (string $map): string => '--map=' . $map, $mapScope);
+        $report = validationReport($consoleBin, $consoleRoot, $projectRoot, '--strict', ...$mapOptions);
+        if ($report['exitCode'] !== 1 || substr_count($report['output'], 'has no backdrop on 2 maps') !== 1) {
+            fail('Scoped strict validation must report the shared backdrop issue once: ' . $report['output']);
+        }
+    }
+    $unrelated = validationReport($consoleBin, $consoleRoot, $projectRoot, '--strict', '--map=campfire-clearing');
+    if ($unrelated['exitCode'] !== 0 || str_contains($unrelated['output'], 'Fixture Meeting')) {
+        fail('An unrelated map must exclude the shared backdrop issue: ' . $unrelated['output']);
+    }
+
     $missingEnemy = 'Definitely Missing Enemy';
     IntegrationProject::setQuestTarget($projectRoot, $missingEnemy);
     $negative = validationReport($consoleBin, $consoleRoot, $projectRoot);
@@ -154,4 +184,4 @@ try {
     exit(1);
 }
 
-fwrite(STDOUT, "PASS: validation is cwd-independent and genuine missing references still fail.\n");
+fwrite(STDOUT, "PASS: validation is cwd-independent, scopes shared findings to affected maps, and reports genuine missing references.\n");
