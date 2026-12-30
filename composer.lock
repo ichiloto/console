@@ -260,12 +260,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/ichiloto/editor.git",
-                "reference": "93bf5e8c2aab2a8d2b9ebf9672cceb0a657e1408"
+                "reference": "c30f7877fe6bef8fc81d52a163b6533d583d6e72"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/ichiloto/editor/zipball/93bf5e8c2aab2a8d2b9ebf9672cceb0a657e1408",
-                "reference": "93bf5e8c2aab2a8d2b9ebf9672cceb0a657e1408",
+                "url": "https://api.github.com/repos/ichiloto/editor/zipball/c30f7877fe6bef8fc81d52a163b6533d583d6e72",
+                "reference": "c30f7877fe6bef8fc81d52a163b6533d583d6e72",
                 "shasum": ""
             },
             "require": {
@@ -304,7 +304,7 @@
                 "issues": "https://github.com/ichiloto/editor/issues",
                 "source": "https://github.com/ichiloto/editor/tree/develop"
             },
-            "time": "2026-12-04T23:16:59+00:00"
+            "time": "2026-12-30T10:59:30+00:00"
         },
         {
             "name": "ichiloto/engine",
@@ -312,12 +312,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/ichiloto/engine.git",
-                "reference": "5cbbcef89abb7576e2d5ed81f57f45c4fe81a0e4"
+                "reference": "6b0607d782250712b01d126040094e0a6e3917b2"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/ichiloto/engine/zipball/5cbbcef89abb7576e2d5ed81f57f45c4fe81a0e4",
-                "reference": "5cbbcef89abb7576e2d5ed81f57f45c4fe81a0e4",
+                "url": "https://api.github.com/repos/ichiloto/engine/zipball/6b0607d782250712b01d126040094e0a6e3917b2",
+                "reference": "6b0607d782250712b01d126040094e0a6e3917b2",
                 "shasum": ""
             },
             "require": {
@@ -360,7 +360,7 @@
                 "issues": "https://github.com/ichiloto/engine/issues",
                 "source": "https://github.com/ichiloto/engine/tree/develop"
             },
-            "time": "2026-12-04T23:17:00+00:00"
+            "time": "2026-12-29T12:55:52+00:00"
         },
         {
             "name": "laravel/prompts",
